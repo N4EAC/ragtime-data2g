@@ -126,6 +126,8 @@ private:
 #endif
     wxSpinCtrl* kissPort_ = nullptr;
     wxSpinCtrl* commandPort_ = nullptr;
+    wxSpinCtrl* plainBytes_ = nullptr;
+    wxSpinCtrlDouble* plainSeconds_ = nullptr;
     wxStaticText* dataPort_ = nullptr;
     wxSpinCtrlDouble* txLevel_ = nullptr;
     std::optional<double> hostTxLevel_;     // the host's, as the dialog opened
@@ -136,7 +138,7 @@ private:
     wxDirPickerCtrl* received_ = nullptr;
     wxTextCtrl* autoAccept_ = nullptr;
     wxCheckBox* pictures_ = nullptr;
-    wxCheckBox* sealChat_ = nullptr;
+    bool sealChat_ = false;  // on the Settings menu now, kept as it came
     wxCheckBox* answerRollCalls_ = nullptr;
     wxCheckBox* notifyBroadcast_ = nullptr;
     wxSpinCtrl* slowRepair_ = nullptr;

@@ -7,6 +7,8 @@
 #include <locale>
 #include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include <wx/config.h>
 #include <wx/filename.h>
@@ -115,6 +117,8 @@ StationPrefs loadStationPrefs()
 #endif
     p.kissPort = (int)config().ReadLong("/Connection/KissPort", p.kissPort);
     p.commandPort = (int)config().ReadLong("/Connection/CommandPort", p.commandPort);
+    p.plainFrameBytes = (int)config().ReadLong("/Connection/PlainFrameBytes", p.plainFrameBytes);
+    p.plainFrameSeconds = config().ReadDouble("/Connection/PlainFrameSeconds", p.plainFrameSeconds);
     p.receivedFolder = receivedFolder();
     p.autoAccept = loadAutoAccept();
     p.sealChat = config().ReadBool("/Broadcast/SealChat", p.sealChat);
@@ -150,6 +154,8 @@ void saveStationPrefs(const StationPrefs& p)
 #endif
     config().Write("/Connection/KissPort", (long)p.kissPort);
     config().Write("/Connection/CommandPort", (long)p.commandPort);
+    config().Write("/Connection/PlainFrameBytes", (long)p.plainFrameBytes);
+    config().Write("/Connection/PlainFrameSeconds", p.plainFrameSeconds);
     // The default folder stays the default until the operator picks another.
     if (!p.receivedFolder.empty() && p.receivedFolder != receivedFolder()) saveReceivedFolder(p.receivedFolder);
     saveAutoAccept(p.autoAccept);
@@ -237,29 +243,32 @@ std::optional<ragtime::radio::RigFilter> loadEarPreset(const std::string& rig, c
 {
     // "2400 0.5020 0.4510 1 0.2510 - -": the width, the PBT knobs, the
     // notch on (1) or off (0) and where, as a position (NOTCHF_RAW) or in
-    // Hz (NOTCHF), and IF SHIFT in Hz; a dash for what the rig hasn't. A
-    // preset from before the notch has only the first three, one from
-    // before the notch in Hz the first five, one from before IF SHIFT the
-    // first six. Read and written in the C locale, whatever the desktop's.
+    // Hz (NOTCHF), IF SHIFT in Hz, and the notch's width step; a dash for
+    // what the rig hasn't. A preset from before the notch has only the
+    // first three, one from before the notch in Hz the first five, one
+    // from before IF SHIFT the first six, one from before the notch's
+    // width the first seven. Read and written in the C locale, whatever the desktop's.
     std::istringstream in(loadString(presetKey(rig, mode, n).c_str(), ""));
     in.imbue(std::locale::classic());
     int width = 0;
-    std::string knobs[6];
+    std::string knobs[7];
     if (!(in >> width >> knobs[0] >> knobs[1]) || width <= 0) return std::nullopt;
-    in >> knobs[2] >> knobs[3] >> knobs[4] >> knobs[5];
+    in >> knobs[2] >> knobs[3] >> knobs[4] >> knobs[5] >> knobs[6];
     ragtime::radio::RigFilter f;
     f.mode = mode;
     f.widthHz = width;
     std::optional<double> notch;
     std::optional<double>* fields[3] = {&f.pbtIn, &f.pbtOut, &notch};
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 7; i++)
     {
         if (knobs[i].empty() || knobs[i] == "-") continue;
         std::istringstream k(knobs[i]);
         k.imbue(std::locale::classic());
         double v = 0;
         if (!(k >> v)) continue;
-        if (i == 5)
+        if (i == 6)
+            f.notchWidth = std::max(0, (int)std::lround(v));
+        else if (i == 5)
             f.ifShiftHz = (int)std::lround(v);
         else if (i == 4)
             f.notchHz = (int)std::lround(v);
@@ -288,7 +297,7 @@ void saveEarPreset(const std::string& rig, int n, const ragtime::radio::RigFilte
         else
             out << '-';
     }
-    for (const std::optional<int>& v : {f.notchHz, f.ifShiftHz})
+    for (const std::optional<int>& v : {f.notchHz, f.ifShiftHz, f.notchWidth})
     {
         out << ' ';
         if (v)
@@ -361,6 +370,37 @@ std::vector<broadcast::Column> loadColumns()
         broadcast::Column c;
         if (broadcast::columnFromKey(std::string(words.GetNextToken().utf8_str()), c)) out.push_back(c);
     }
+    // A column this Ragtime has that the saved list's never knew of shows,
+    // in its place: the operator never turned it off. A list saved before
+    // "/Stations/ColumnsKnown" knew the first nine (Band and Frequency
+    // came in with issue #234).
+    std::vector<std::string> known;
+    wxString knownSaved;
+    if (config().Read("/Stations/ColumnsKnown", &knownSaved))
+    {
+        wxStringTokenizer keys(knownSaved, ",");
+        while (keys.HasMoreTokens()) known.push_back(std::string(keys.GetNextToken().utf8_str()));
+    }
+    else
+        known = {"call", "status", "heard", "locator", "distance", "bearing", "key", "services", "snr"};
+    for (size_t i = 0; i < broadcast::ALL_COLUMNS.size(); i++)
+    {
+        broadcast::Column c = broadcast::ALL_COLUMNS[i];
+        if (std::find(known.begin(), known.end(), broadcast::columnKey(c)) != known.end()) continue;
+        if (std::find(out.begin(), out.end(), c) != out.end()) continue;
+        // After the nearest shown column before it in the table's order.
+        auto at = out.begin();
+        for (size_t j = i; j-- > 0;)
+        {
+            auto shown = std::find(out.begin(), out.end(), broadcast::ALL_COLUMNS[j]);
+            if (shown != out.end())
+            {
+                at = shown + 1;
+                break;
+            }
+        }
+        out.insert(at, c);
+    }
     // The call is always there: it names the row.
     bool hasCall = false;
     for (broadcast::Column c : out) hasCall = hasCall || c == broadcast::Column::Call;
@@ -377,6 +417,13 @@ void saveColumns(const std::vector<broadcast::Column>& columns)
         saved += broadcast::columnKey(c);
     }
     config().Write("/Stations/Columns", saved);
+    wxString known;
+    for (broadcast::Column c : broadcast::ALL_COLUMNS)
+    {
+        if (!known.empty()) known += ",";
+        known += broadcast::columnKey(c);
+    }
+    config().Write("/Stations/ColumnsKnown", known);
 }
 
 void loadGearshift(gearbox::Gearshift& shift)
@@ -563,6 +610,89 @@ std::string hotFrequenciesPath()
 {
     if (!configPath.empty()) return configPath + ".frequencies.txt";
     wxFileName file(wxString::FromUTF8(appDataDir()), "frequencies.txt");
+    return std::string(file.GetFullPath().utf8_str());
+}
+
+std::string pluginsDir()
+{
+    if (!configPath.empty()) return configPath + ".plugins";
+    wxFileName dir = wxFileName::DirName(wxString::FromUTF8(appDataDir()));
+    dir.AppendDir("plugins");
+    return std::string(dir.GetPath().utf8_str());
+}
+
+std::string pluginDataDir()
+{
+    if (!configPath.empty()) return configPath + ".plugin-data";
+    wxFileName dir = wxFileName::DirName(wxString::FromUTF8(appDataDir()));
+    dir.AppendDir("plugin-data");
+    return std::string(dir.GetPath().utf8_str());
+}
+
+namespace
+{
+std::vector<std::string> devPluginFolders;
+
+std::string pluginKey(const std::string& id, const char* what)
+{
+    return "/Plugins/" + id + "/" + what;
+}
+} // namespace
+
+void addDevPlugin(const std::string& folder)
+{
+    devPluginFolders.push_back(folder);
+}
+
+const std::vector<std::string>& devPlugins()
+{
+    return devPluginFolders;
+}
+
+bool pluginOn(const std::string& id)
+{
+    return loadBool(pluginKey(id, "On").c_str(), false);
+}
+
+void setPluginOn(const std::string& id, bool on)
+{
+    saveBool(pluginKey(id, "On").c_str(), on);
+}
+
+bool pluginSends(const std::string& id)
+{
+    return loadBool(pluginKey(id, "Sends").c_str(), true);
+}
+
+void setPluginSends(const std::string& id, bool sends)
+{
+    saveBool(pluginKey(id, "Sends").c_str(), sends);
+}
+
+bool pluginSeals(const std::string& id)
+{
+    return loadBool(pluginKey(id, "Seals").c_str(), true);
+}
+
+void setPluginSeals(const std::string& id, bool seals)
+{
+    saveBool(pluginKey(id, "Seals").c_str(), seals);
+}
+
+bool pluginHands(const std::string& id)
+{
+    return loadBool(pluginKey(id, "Hands").c_str(), true);
+}
+
+void setPluginHands(const std::string& id, bool hands)
+{
+    saveBool(pluginKey(id, "Hands").c_str(), hands);
+}
+
+std::string spellingWordsPath()
+{
+    if (!configPath.empty()) return configPath + ".words.txt";
+    wxFileName file(wxString::FromUTF8(appDataDir()), "words.txt");
     return std::string(file.GetFullPath().utf8_str());
 }
 

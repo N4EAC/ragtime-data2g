@@ -14,6 +14,13 @@
 #include "ragtime/broadcast/BroadcastLog.h"
 #include "ragtime/link/HostLink.h"
 
+// The history test has no persistent settings or spelling dictionary.
+bool loadBool(const char*, bool fallback) { return fallback; }
+void saveBool(const char*, bool) {}
+std::string loadString(const char*, const std::string& fallback) { return fallback; }
+void saveString(const char*, const std::string&) {}
+std::string spellingWordsPath() { return {}; }
+
 class HistoryPageApp : public wxApp { public: bool OnInit() override { return true; } };
 wxIMPLEMENT_APP_NO_MAIN(HistoryPageApp);
 

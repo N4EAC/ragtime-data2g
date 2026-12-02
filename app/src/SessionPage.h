@@ -14,12 +14,14 @@
 #include "FrontWindow.h"
 #include "ragtime/files/FileTraffic.h"
 #include "ragtime/history/History.h"
+#include "ragtime/plugin/Switchboard.h"
 #include "ragtime/session/SessionChat.h"
 
 class wxBoxSizer;
 class wxBitmapToggleButton;
 class wxButton;
 class wxListBox;
+class wxMenu;
 class wxStaticText;
 class wxTextCtrl;
 class SessionMessages;
@@ -70,6 +72,18 @@ public:
     // isStation knows named in the text.
     void onCallsign(std::function<void(const std::string& call)> fn,
                     std::function<bool(const std::string& call)> isStation);
+    // More for a line's right-click menu, from another station's line:
+    // the plugins' submenus for its sender.
+    void onLineMenu(std::function<void(wxMenu& menu, const std::string& call)> fn) { onLineMenu_ = std::move(fn); }
+    // The plug button, left of Call or Leave (Jeff, 2026-11-30): the
+    // plugins' submenus for the station the tab shows, as on its callsign
+    // menu. Shown only while any says it has one for that station.
+    void onPluginMenu(std::function<void(wxMenu& menu, const std::string& call)> fill,
+                      std::function<bool(const std::string& call)> any)
+    {
+        onPluginMenu_ = std::move(fill);
+        hasPluginMenu_ = std::move(any);
+    }
     // Re-send on a message's right-click menu, with the message's id.
     void onResend(std::function<void(uint64_t id)> fn) { onResend_ = std::move(fn); }
     // A reaction picked on a message's menu or chip, with its palette code.
@@ -102,6 +116,22 @@ public:
     void picturesChanged() { shownFiles_ = ~0ull; }
     // A picture under an earlier session's file line, from the file kept
     // (its path in the session log), and that picture clicked.
+    // A plugin's notice line: whether its plugin's name is a link (the
+    // plugin is on), and the name clicked (docs/PLUGINS.md, "notice.opened").
+    void onPluginNotice(std::function<bool(uint16_t app)> opens,
+                        std::function<void(const ragtime::plugin::Notice&)> open)
+    {
+        noticeOpens_ = std::move(opens);
+        onNoticeOpened_ = std::move(open);
+    }
+    // Plugins' cards (docs/PLUGINS.md, "Cards in chat"): what goes under a
+    // note row's line, and a click on its picture (button "") or a button.
+    void pluginCards(std::function<wxString(uint64_t row, bool picked, const wxWindow* list)> html,
+                     std::function<void(uint64_t row, const std::string& button)> clicked)
+    {
+        cardHtml_ = std::move(html);
+        onCard_ = std::move(clicked);
+    }
     void pastPictures(std::function<wxString(const std::string& path, const wxWindow* list, const wxString& href)> html,
                       std::function<void(const std::string& path)> view)
     {
@@ -182,6 +212,8 @@ private:
     // The review's next page back, put in front: how many rows came.
     size_t reviewOlder();
     void send();
+    // The ham phrases and misspelled words in the entry line, marked.
+    void showPhrases();
     void showMenu(int row);
     void rebuild(uint64_t nowMs);
     void refreshQueue();
@@ -202,6 +234,7 @@ private:
     wxButton* leave_ = nullptr;
     wxButton* leaveNow_ = nullptr;
     wxButton* callAgain_ = nullptr;
+    wxButton* plugins_ = nullptr;
     SessionMessages* list_ = nullptr;
     FindStrip* find_ = nullptr;
     wxStaticText* paused_ = nullptr;
@@ -235,9 +268,16 @@ private:
     std::function<wxString(const std::string&, const wxWindow*, bool)> voiceHtml_;
     std::function<void(const std::string&, const std::string&)> onVoice_;
     std::function<void(const std::string&)> onViewPast_;
+    std::function<bool(uint16_t)> noticeOpens_;
+    std::function<void(const ragtime::plugin::Notice&)> onNoticeOpened_;
+    std::function<wxString(uint64_t, bool, const wxWindow*)> cardHtml_;
+    std::function<void(uint64_t, const std::string&)> onCard_;
     std::function<void(const std::vector<std::string>&)> onDropFiles_;
     std::function<void(const std::string&, uint64_t)> onFileAction_;
     std::function<void(uint64_t)> onResend_;
+    std::function<void(wxMenu&, const std::string&)> onLineMenu_;
+    std::function<void(wxMenu&, const std::string&)> onPluginMenu_;
+    std::function<bool(const std::string&)> hasPluginMenu_;
     std::function<void(uint64_t, uint8_t)> onReact_;
     std::function<size_t()> onLoadOlder_;
     std::function<void(bool)> onHoldHistory_;

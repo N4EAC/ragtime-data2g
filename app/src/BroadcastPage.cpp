@@ -27,6 +27,7 @@
 #include "FindStrip.h"
 #include "Html.h"
 #include "PhraseHighlight.h"
+#include "Spelling.h"
 #include "ReactionChips.h"
 #include "SealBadge.h"
 #include "Theme.h"
@@ -210,6 +211,15 @@ void snugButton(wxWindow* button)
 #endif
 }
 
+// A notice's plugin name after its line, " · Telautograph": a link when
+// its plugin can open it (docs/PLUGINS.md, "notice.opened").
+wxString noteName(const std::string& appName, bool link, bool picked)
+{
+    if (appName.empty()) return wxString();
+    wxString name = htmlEscape(appName);
+    return wxString::FromUTF8(" \xc2\xb7 ") + (link ? htmlLink("plugin", name, picked) : name);
+}
+
 wxString clock(uint64_t ms)
 {
     wxDateTime at((time_t)(ms / 1000));
@@ -282,6 +292,34 @@ protected:
             owner_->CallAfter([owner, key, what]() { owner->onVoice_(key, what); });
             return;
         }
+        if (href == "card" || href.StartsWith("card:"))
+        {
+            // A plugin's card: its picture or a button, back to the plugin.
+            if (m->kind != Message::Kind::Note || !owner_->onCard_) return;
+            uint64_t id = m->id;
+            std::string button = href == "card" ? std::string() : std::string(href.Mid(5).utf8_str());
+            BroadcastPage* owner = owner_;
+            owner_->CallAfter([owner, id, button]() { owner->onCard_(id, button); });
+            return;
+        }
+        if (href == "plugin")
+        {
+            // A notice's plugin name: the plugin opens it, in its tab.
+            if (m->kind != Message::Kind::Note || m->app == 0 || !owner_->onNoticeOpened_) return;
+            ragtime::plugin::Notice notice;
+            notice.path = ragtime::plugin::Path::Broadcast;
+            notice.from = m->from;
+            notice.to = m->to;
+            notice.text = m->text;
+            notice.name = m->appName;
+            notice.ours = m->ours;
+            notice.app = m->app;
+            notice.time = m->appTime;
+            notice.data = m->appData;
+            BroadcastPage* owner = owner_;
+            owner_->CallAfter([owner, notice]() { owner->onNoticeOpened_(notice); });
+            return;
+        }
         if (href == "pastpicture")
         {
             if (m->path.empty() || !owner_->onViewPast_) return;
@@ -311,6 +349,7 @@ protected:
         if (m->file != 0) return fileItem(*m, picked);
         if (m->kind == Message::Kind::File) return pastFileItem(*m, picked);
         if (m->kind == Message::Kind::Ping || m->kind == Message::Kind::RollCall) return pingItem(*m, picked);
+        if (m->kind == Message::Kind::Note) return noteItem(*m, picked);
         const std::string& me = owner_->chat_.settings().callsign;
         // What came before Ragtime last closed reads in grey.
         wxString body = m->past ? colour(secondaryText()) : wxString();
@@ -372,6 +411,24 @@ private:
     // A ping and its pong, or a station's ping to us: one line, greyed,
     // with its state's badge while it goes, Acknowledged's once the pong is
     // back, and the gear on the right.
+    // A plugin's line: its notice, ours or a station's, or a note it put
+    // here, in italics under the plugin's name (docs/PLUGINS.md).
+    wxString noteItem(const Message& m, bool picked) const
+    {
+        wxString font = picked ? wxString() : " color=\"" + htmlColour(secondaryText()) + "\"";
+        std::string line = m.from.empty() ? m.text : m.from + " " + m.text;
+        wxString name = noteName(m.appName, m.app != 0 && owner_->noticeOpens_ && owner_->noticeOpens_(m.app),
+                                 picked);
+        wxString html;
+        html << "<table width=\"100%\" cellspacing=\"0\" cellpadding=\"2\"><tr>"
+             << "<td width=\"" << BADGE_ROOM << "\" valign=\"top\"></td>"
+             << "<td valign=\"top\" nowrap><font" << font << ">" << clock(m.atMs) << "</font></td>"
+             << "<td valign=\"top\" width=\"100%\"><font" << font << "><i>" << htmlEscape(line) << name
+             << "</i></font>" << (owner_->cardHtml_ ? owner_->cardHtml_(m.id, picked, this) : wxString()) << "</td>"
+             << "</tr></table>";
+        return html;
+    }
+
     wxString pingItem(const Message& m, bool picked) const
     {
         wxString font = picked ? wxString() : " color=\"" + htmlColour(secondaryText()) + "\"";
@@ -642,6 +699,7 @@ BroadcastPage::BroadcastPage(wxWindow* parent, const BroadcastChat& chat)
         showPhrases();
         e.Skip();
     });
+    Spelling::get().attach(compose_, [this]() { showPhrases(); });
     send_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { send(); });
     clear_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { clearView(); });
     gear_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -953,7 +1011,8 @@ void BroadcastPage::address(const std::string& call)
 void BroadcastPage::showPhrases()
 {
     std::string typed(compose_->GetValue().utf8_str());
-    highlightPhrases(compose_, typed, ragtime::broadcast::BroadcastChat::phrases(typed));
+    highlightPhrases(compose_, typed, ragtime::broadcast::BroadcastChat::phrases(typed),
+                     Spelling::get().misspelled(typed, typingAtEnd(compose_)));
 }
 
 void BroadcastPage::focusCompose()
@@ -980,6 +1039,7 @@ void BroadcastPage::showMenu(int row)
         showRollCallMenu(*m);
         return;
     }
+    if (m->kind == Message::Kind::Note) return;
     uint64_t id = m->id;
     std::string from = m->from;
     wxString text = wxString::FromUTF8(m->text);
@@ -1029,6 +1089,7 @@ void BroadcastPage::showMenu(int row)
             wxTheClipboard->Close();
         }
     });
+    if (!m->ours && !from.empty() && onLineMenu_) onLineMenu_(menu, from);
     PopupMenu(&menu);
 }
 

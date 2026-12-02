@@ -4,6 +4,18 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## Unreleased — 2026-12-02
+
+- Integrate Ragtime upstream `8e33a5c`: plugins, spelling, idle CPU improvements,
+  updated Hand-window scheduling and plain KISS support.
+- Update sotto to `da438c7`, replacing Codec2 with its MIT core and BSD kissFFT.
+- Preserve manual CAT entry, frequency presets, Clear, history search, logs,
+  branding, startup animation and the separate macOS app settings.
+- Keep About under Help with build date and component revisions.
+- Bundle Data2G 0.6.0 HF (`770c594`), protocol 16. On-air compatibility with
+  Data2G 0.5.x is intentionally broken upstream; retain the older app for rollback.
+- Preserve the built-in modem monitor, native audio and RX/TX Ear taps.
+
 ## 0.4.0 beta 6 — 2026-11-26
 
 - Keep About under Help on macOS and show the build date, with plain

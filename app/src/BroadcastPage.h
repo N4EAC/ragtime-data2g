@@ -12,6 +12,7 @@
 #include "FrontWindow.h"
 #include "ragtime/broadcast/BroadcastChat.h"
 #include "ragtime/broadcast/Seals.h"
+#include "ragtime/plugin/Switchboard.h"
 
 class wxBitmapButton;
 class wxBoxSizer;
@@ -159,6 +160,22 @@ public:
     }
     // A picture under a file line from the log (from its path), and that
     // picture clicked.
+    // A plugin's notice line: whether its plugin's name is a link (the
+    // plugin is on), and the name clicked (docs/PLUGINS.md, "notice.opened").
+    void onPluginNotice(std::function<bool(uint16_t app)> opens,
+                        std::function<void(const ragtime::plugin::Notice&)> open)
+    {
+        noticeOpens_ = std::move(opens);
+        onNoticeOpened_ = std::move(open);
+    }
+    // Plugins' cards (docs/PLUGINS.md, "Cards in chat"): what goes under a
+    // note row's line, and a click on its picture (button "") or a button.
+    void pluginCards(std::function<wxString(uint64_t row, bool picked, const wxWindow* list)> html,
+                     std::function<void(uint64_t row, const std::string& button)> clicked)
+    {
+        cardHtml_ = std::move(html);
+        onCard_ = std::move(clicked);
+    }
     void pastPictures(std::function<wxString(const std::string& path, const wxWindow* list, const wxString& href)> html,
                       std::function<void(const std::string& path)> view)
     {
@@ -188,6 +205,9 @@ public:
     // Hand in a roll call, or a station isStation knows named in the text.
     void onCallsign(std::function<void(const std::string& call)> fn,
                     std::function<bool(const std::string& call)> isStation);
+    // More for a line's right-click menu, from another station's line:
+    // the plugins' submenus for its sender.
+    void onLineMenu(std::function<void(wxMenu& menu, const std::string& call)> fn) { onLineMenu_ = std::move(fn); }
     // Turns a Data2G mode name into the short name shown to people ("E2C").
     void nameModes(std::function<std::string(const std::string& mode)> fn) { nameMode_ = std::move(fn); }
 
@@ -261,6 +281,7 @@ private:
     std::function<bool(const std::string&)> onSend_;
     std::function<void()> onGear_, onClear_;
     std::function<void(uint64_t)> onCancel_, onResend_;
+    std::function<void(wxMenu&, const std::string&)> onLineMenu_;
     std::function<EditResult(uint64_t, const std::string&)> onEdit_;
     std::function<std::string(uint64_t)> editInfo_;
     std::function<void(uint64_t, uint8_t)> onReact_;
@@ -274,6 +295,10 @@ private:
     std::function<wxString(uint64_t, const wxWindow*, const wxString&)> pictureHtml_;
     std::function<wxString(const std::string&, const wxWindow*, const wxString&)> pastPictureHtml_;
     std::function<void(const std::string&)> onViewPast_;
+    std::function<bool(uint16_t)> noticeOpens_;
+    std::function<void(const ragtime::plugin::Notice&)> onNoticeOpened_;
+    std::function<wxString(uint64_t, bool, const wxWindow*)> cardHtml_;
+    std::function<void(uint64_t, const std::string&)> onCard_;
     std::function<wxString(const std::string&, const wxWindow*, bool)> voiceHtml_;
     std::function<void(const std::string&, const std::string&)> onVoice_;
     std::function<bool(uint64_t, FileCard&)> fileCard_;

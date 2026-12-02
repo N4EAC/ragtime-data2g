@@ -86,6 +86,13 @@ folder in your home folder or its `src`, `git`, `code`, `projects`,
 `Projects`, `repos` or `dev` folder. Otherwise load the file with **Load
 thresholds...** in the gearshift. See [docs/GEARBOX.md](docs/GEARBOX.md).
 
+## Local development build — 2026-12-02
+
+Updated to Ragtime upstream `8e33a5c`, Data2G **0.6.0 HF** (`770c594`)
+and sotto `da438c7`. Data2G 0.6.0 uses **protocol 16** and cannot communicate
+over the air with 0.5.x protocol-15 stations. Keep the previous app when
+working with older stations. Existing Ragtime preferences and logs are retained.
+
 ## Building
 
 On Ubuntu 24.04:
@@ -103,13 +110,13 @@ On Fedora 44:
 
 ### macOS
 
-The integrated modem uses Data2G v0.5.3 plus upstream receiver and session fixes at commit
-`6dafe77ad0a8b3f693fd3d7d6d5dc9883d25f092`. Use a separate checkout for
+The integrated modem uses Data2G v0.6.0 at commit
+`770c594fca4ee2b45a5d7e63bcadfd38c51818a2`. Use a separate checkout for
 this build. The bundled modem uses the HF profile; the experimental FM
-profile is not enabled. [Data2G v0.5.3](https://github.com/arodland/Data2G/releases/tag/v0.5.3)
+profile is not enabled. [Data2G v0.6.0](https://github.com/arodland/Data2G/releases/tag/v0.6.0)
 
     git clone https://github.com/arodland/Data2G.git ../Data2G-ragtime
-    git -C ../Data2G-ragtime checkout 6dafe77ad0a8b3f693fd3d7d6d5dc9883d25f092
+    git -C ../Data2G-ragtime checkout 770c594fca4ee2b45a5d7e63bcadfd38c51818a2
 
 Install the build dependencies with Homebrew:
 
@@ -432,16 +439,15 @@ Original Ragtime by Jeff Baitis (AG7EW). Upstream macOS port by Tim Vetter.
 This fork adds the built-in Data2G modem and its macOS integration.
 
 The packaged sotto library is pinned to commit
-`e707134fd7f9e2721b55b9d983b77a8aa5593552`. It retains the v3.8 frame
+`da438c772d159480c762fc72476d99d87a14fcb4`. It retains the v3.8 frame
 formats with upstream v3.10 encoder pitch improvements. Ragtime continues
 using the desktop encoders and decoders; the new text-to-speech prototype
 is not bundled.
 
 Voice messages are coded with [sotto](https://github.com/baitisj/sotto),
-by Jeff Baitis (AG7EW). Ragtime loads it at run time as a shared library
-(`libsotto.so`, `sotto.dll`), because sotto's analysis and synthesis come
-from David Rowe's [Codec 2](https://github.com/drowe67/codec2), which is
-LGPL-2.1; the rest of sotto is MIT. sotto's codebook was trained on
+by Jeff Baitis (AG7EW). Ragtime loads it at run time as a shared library. The current library uses
+sotto's MIT sinusoidal core and BSD-3-Clause kissFFT; Codec2 is no longer
+required. sotto's codebook was trained on
 Codec 2's own test recordings and on these datasets, both under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 

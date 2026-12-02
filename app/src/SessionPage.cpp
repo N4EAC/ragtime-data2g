@@ -27,6 +27,7 @@
 #include "FindStrip.h"
 #include "Html.h"
 #include "PhraseHighlight.h"
+#include "Spelling.h"
 #include "Pictures.h"
 #include "ReactionChips.h"
 #include "SealBadge.h"
@@ -55,6 +56,15 @@ const int ID_SAVE_WAV = wxID_HIGHEST + 504;
 const int ID_REACT = wxID_HIGHEST + 520;    // and REACTION_MENU_IDS after it
 
 // "14:32" today, "22 Oct 14:32" on another day (an earlier session's).
+// A notice's plugin name after its line, " · Telautograph": a link when
+// its plugin can open it (docs/PLUGINS.md, "notice.opened").
+wxString noteName(const std::string& appName, bool link, bool picked)
+{
+    if (appName.empty()) return wxString();
+    wxString name = htmlEscape(appName);
+    return wxString::FromUTF8(" \xc2\xb7 ") + (link ? htmlLink("plugin", name, picked) : name);
+}
+
 wxString clock(uint64_t ms)
 {
     wxDateTime at((time_t)(ms / 1000));
@@ -198,6 +208,36 @@ protected:
             owner_->CallAfter([owner, key, what]() { owner->onVoice_(key, what); });
             return;
         }
+        if (href == "card" || href.StartsWith("card:"))
+        {
+            // A plugin's card: its picture or a button, back to the plugin.
+            const Message* m = at(n);
+            if (m == nullptr || m->kind != Message::Kind::Note || !owner_->onCard_ || !owner_->reviewCall_.empty())
+                return;
+            uint64_t id = m->id;
+            std::string button = href == "card" ? std::string() : std::string(href.Mid(5).utf8_str());
+            SessionPage* owner = owner_;
+            owner_->CallAfter([owner, id, button]() { owner->onCard_(id, button); });
+            return;
+        }
+        if (href == "plugin")
+        {
+            // A notice's plugin name: the plugin opens it, in its tab.
+            const Message* m = at(n);
+            if (m == nullptr || m->kind != Message::Kind::Note || m->app == 0 || !owner_->onNoticeOpened_) return;
+            ragtime::plugin::Notice notice;
+            notice.path = ragtime::plugin::Path::Session;
+            notice.from = m->from;
+            notice.text = m->text;
+            notice.name = m->appName;
+            notice.ours = m->ours;
+            notice.app = m->app;
+            notice.time = m->appTime;
+            notice.data = m->appData;
+            SessionPage* owner = owner_;
+            owner_->CallAfter([owner, notice]() { owner->onNoticeOpened_(notice); });
+            return;
+        }
         if (href == "pastpicture")
         {
             const Message* m = at(n);
@@ -247,6 +287,24 @@ protected:
                  << "<td nowrap valign=\"middle\"><font size=\"-1\"" << colour(secondaryText()) << ">"
                  << htmlEscape(caption) << "</font></td>"
                  << "<td width=\"50%\" valign=\"middle\"><hr></td>"
+                 << "</tr></table>";
+            return html;
+        }
+        if (m->kind == Message::Kind::Note)
+        {
+            // A plugin's line, in italics under the plugin's name.
+            std::string line = m->from.empty() ? m->text : m->from + " " + m->text;
+            wxString name = noteName(m->appName, m->app != 0 && owner_->noticeOpens_ && owner_->noticeOpens_(m->app),
+                                     picked);
+            wxString html;
+            html << "<table width=\"100%\" cellspacing=\"0\" cellpadding=\"2\"><tr>"
+                 << "<td width=\"" << BADGE_ROOM << "\" valign=\"top\"></td>"
+                 << "<td valign=\"top\" nowrap><font" << colour(secondaryText()) << ">" << clock(m->atMs)
+                 << "</font></td>"
+                 << "<td valign=\"top\" width=\"100%\"><font" << colour(secondaryText()) << "><i>"
+                 << htmlEscape(line) << name << "</i></font>"
+                 << (owner_->cardHtml_ && owner_->reviewCall_.empty() ? owner_->cardHtml_(m->id, picked, this) : wxString())
+                 << "</td>"
                  << "</tr></table>";
             return html;
         }
@@ -316,9 +374,14 @@ SessionPage::SessionPage(wxWindow* parent, const SessionChat& session, const rag
     leaveNow_ = new wxButton(strip_, wxID_ANY, "Leave now");
     leaveNow_->SetToolTip("Leaves at once, without waiting for acknowledgements (ABORT)");
     callAgain_ = new wxButton(strip_, wxID_ANY, "Call again");
+    // The plugins' menu for the station, just left of Call or Leave.
+    plugins_ = new wxBitmapButton(strip_, wxID_ANY, plugIcon(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNTEXT)));
+    plugins_->SetToolTip("Plugins: what they offer for this station, as on its callsign's right-click menu");
+    plugins_->SetMinSize(wxSize(-1, std::max(plugins_->GetBestSize().y, leave_->GetBestSize().y)));
+    plugins_->Hide();
     auto* stripSizer = new wxBoxSizer(wxHORIZONTAL);
     stripSizer->Add(stripText_, 1, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, FromDIP(8));
-    for (wxButton* b : {cancel_, leave_, leaveNow_, callAgain_})
+    for (wxButton* b : {plugins_, cancel_, leave_, leaveNow_, callAgain_})
         stripSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM | wxRIGHT, FromDIP(4));
     strip_->SetSizer(stripSizer);
 
@@ -371,6 +434,7 @@ SessionPage::SessionPage(wxWindow* parent, const SessionChat& session, const rag
         mic_->SetBitmap(microphoneIcon(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNTEXT)));
         sendFile_->SetBitmap(floppyIcon(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNTEXT)));
         sendPicture_->SetBitmap(pictureIcon(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNTEXT)));
+        plugins_->SetBitmap(plugIcon(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNTEXT)));
         shownPhase_ = -1;   // the strip takes its colours again at the next refresh
         e.Skip();
     });
@@ -431,10 +495,10 @@ SessionPage::SessionPage(wxWindow* parent, const SessionChat& session, const rag
 
     compose_->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { send(); });
     compose_->Bind(wxEVT_TEXT, [this](wxCommandEvent& e) {
-        std::string typed(compose_->GetValue().utf8_str());
-        highlightPhrases(compose_, typed, ragtime::text::HamText::phraseSpans(typed));
+        showPhrases();
         e.Skip();
     });
+    Spelling::get().attach(compose_, [this]() { showPhrases(); });
     send_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { send(); });
     sendFile_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         if (onSendFile_) onSendFile_();
@@ -462,6 +526,14 @@ SessionPage::SessionPage(wxWindow* parent, const SessionChat& session, const rag
     });
     callAgain_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         if (onCallAgain_) onCallAgain_(shownPeer());
+    });
+    plugins_->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        const std::string call = shownPeer();
+        if (call.empty() || !onPluginMenu_) return;
+        wxMenu menu;
+        onPluginMenu_(menu, call);
+        if (menu.GetMenuItemCount() > 0)
+            strip_->PopupMenu(&menu, plugins_->GetPosition() + wxPoint(0, plugins_->GetSize().y));
     });
     list_->Bind(wxEVT_CONTEXT_MENU, [this](wxContextMenuEvent& e) {
         wxPoint at = list_->ScreenToClient(e.GetPosition());
@@ -588,6 +660,14 @@ void SessionPage::refresh(uint64_t nowMs, long utcOffsetS)
         strip_->Layout();
         strip_->Refresh();
         Layout();
+    }
+
+    // The plug: while a plugin has a menu for the station shown.
+    const bool plug = !shownPeer().empty() && hasPluginMenu_ && hasPluginMenu_(shownPeer());
+    if (plug != plugins_->IsShown())
+    {
+        plugins_->Show(plug);
+        strip_->Layout();
     }
 
     nowMs_ = nowMs;
@@ -951,6 +1031,14 @@ void SessionPage::focusCompose()
     if (compose_->IsEnabled() && !showingWords_) compose_->SetFocus();
 }
 
+void SessionPage::showPhrases()
+{
+    if (showingWords_) return;
+    std::string typed(compose_->GetValue().utf8_str());
+    highlightPhrases(compose_, typed, ragtime::text::HamText::phraseSpans(typed),
+                     Spelling::get().misspelled(typed, typingAtEnd(compose_)));
+}
+
 void SessionPage::send()
 {
     if (showingWords_) return;
@@ -1046,5 +1134,6 @@ void SessionPage::showMenu(int row)
             e.Skip();
         }
     });
+    if (!m->ours && !m->from.empty() && !reviewing && onLineMenu_) onLineMenu_(menu, m->from);
     PopupMenu(&menu);
 }
