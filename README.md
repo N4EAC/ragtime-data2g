@@ -64,8 +64,8 @@ closing the search strip restores the cleared view.
 
 ## Downloads
 
-The current published macOS release is 0.4.0 beta 6; published ZIP and DMG packages
-are listed on the release page below. The macOS app bundles Data2G v0.5.3
+The current published macOS release is 0.4.0 beta 7; published ZIP and DMG packages
+are listed on the release page below. The macOS app bundles Data2G v0.6.0
 and sotto v3.8 for Apple Silicon with macOS 27 or later. Packages are ad hoc
 signed and have no Apple notarization.
 [Ragtime macOS releases](https://github.com/N4EAC/ragtime-data2g/releases) · [Changelog](CHANGELOG.md)
@@ -86,7 +86,7 @@ folder in your home folder or its `src`, `git`, `code`, `projects`,
 `Projects`, `repos` or `dev` folder. Otherwise load the file with **Load
 thresholds...** in the gearshift. See [docs/GEARBOX.md](docs/GEARBOX.md).
 
-## Local development build — 2026-12-02
+## Current build — 2026-12-02
 
 Updated to Ragtime upstream `8e33a5c`, Data2G **0.6.0 HF** (`770c594`)
 and sotto `da438c7`. Data2G 0.6.0 uses **protocol 16** and cannot communicate
@@ -216,7 +216,7 @@ With `--config PATH`, the list is stored at `PATH.frequencies.txt`.
 
 Frequency changes are unavailable while disconnected or transmitting.
 The built-in modem's transmit audio and Auto ALC are capped at 0 dB,
-matching Data2G v0.5.3.
+matching Data2G v0.6.0.
 **About Ragtime** lists the Ragtime version, built-in Data2G version, loaded
 sotto format, and bundled sotto revision.
 

@@ -4,7 +4,7 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
-## Unreleased — 2026-12-02
+## 0.4.0 beta 7 — 2026-12-02
 
 - Integrate Ragtime upstream `8e33a5c`: plugins, spelling, idle CPU improvements,
   updated Hand-window scheduling and plain KISS support.
