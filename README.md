@@ -288,10 +288,10 @@ configure tries again. `-DRAGTIME_BUILD_SOTTO=OFF` turns it off.
 
 To build it by hand instead:
 
-    packaging/build-sotto.sh      # build-sotto/out/libsotto.so.0 and libcodec2.so.1.2
+    packaging/build-sotto.sh      # build-sotto/out/libsotto.so.0
 
-Either way, it clones sotto, builds the Codec 2 fork that sotto carries
-(Ubuntu's own `libcodec2` won't do), and leaves `libsotto.so.0` in a
+Either way, it clones sotto, builds its MIT sinusoidal core and BSD kissFFT,
+and leaves `libsotto.so.0` in a
 `build-sotto/out/` folder. Ragtime looks for libsotto in these places,
 in order:
 
@@ -307,13 +307,12 @@ in order:
 It takes the first that loads and says `sotto v3.8`; one from an older
 pin is passed over.
 
-libsotto finds its `libcodec2` in its `build-sotto` folder, so leave
-that folder where it is. The microphone deck shows which sotto loaded (hover
+The microphone deck shows which sotto loaded (hover
 over its codec line to see the path), or why none did.
 
-The AppImage carries libsotto and its Codec 2 (`make-appimage.sh` runs
-`build-sotto.sh`). The Windows zip carries `sotto.dll` and
-`libcodec2.dll` beside `ragtime.exe`: `make-zip.sh` cross-builds them
+The AppImage carries libsotto (`make-appimage.sh` runs
+`build-sotto.sh`). The Windows zip carries `sotto.dll`
+beside `ragtime.exe`: `make-zip.sh` cross-builds them
 with `packaging/windows/build-sotto.sh` at the same pinned commit, or
 takes them from `RAGTIME_SOTTO_DLL_DIR`. (Zips up to 0.3.1-beta had none, so
 they couldn't record or play voice: issue #166.)
