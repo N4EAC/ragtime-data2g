@@ -4,6 +4,16 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## 0.5.0 — local build, 2026-12-03
+
+- Integrate Ragtime 0.5.0-beta through upstream `ef6cd5f`.
+- Include optional PSKReporter spotting and live reception feed, off by default.
+- Include plugin Globus layers, hover/click/menu support, and burst-yield fixes.
+- Preserve macOS manual frequency entry and presets, Clear/history, logs,
+  startup/branding and Help > About with build date and component revisions.
+- Retain Data2G 0.6.0 HF (`770c594`) for the bundled engine and external-host
+  validation, and Sotto `da438c7` for voice. These dependency pins are unchanged.
+
 ## 0.4.0 beta 7 — 2026-12-02
 
 - Integrate Ragtime upstream `8e33a5c`: plugins, spelling, idle CPU improvements,

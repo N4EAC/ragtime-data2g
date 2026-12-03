@@ -12,7 +12,7 @@ and on which band, each of your friends gets through, so it can tell you
 who is likely around now, and the best time of day to check in to the
 D2G net to find them.
 
-Status: 0.4.0 beta 6. Ragtime connects to data2g-host,
+Status: 0.5.0-beta (local build). Ragtime connects to data2g-host,
 chats on the D2G broadcast group. Current features include:
 - "Globus," which plots your friend's maidenhead coordinates
    on a globe,
@@ -62,6 +62,15 @@ older pictures decode in the background. Clear hides Broadcast messages
 across restarts while preserving the log: Search can explicitly review them;
 closing the search strip restores the cleared view.
 
+## Ragtime 0.5.0 integration
+
+Includes upstream optional PSKReporter spotting (off by default), plugin layers
+and interactions on Globus, and burst scheduling measured from PTT-off.
+See [spotting](docs/PSKREPORTER.md) and [plugins](docs/PLUGINS.md).
+Our macOS frequency controls, persistent Clear, logs and separate app settings
+remain available. The bundled edition retains Data2G 0.6.0 HF and its monitor;
+the standalone edition connects to an external Soft TNC.
+
 ## Downloads
 
 The current published macOS release is 0.4.0 beta 7; published ZIP and DMG packages
@@ -86,9 +95,9 @@ folder in your home folder or its `src`, `git`, `code`, `projects`,
 `Projects`, `repos` or `dev` folder. Otherwise load the file with **Load
 thresholds...** in the gearshift. See [docs/GEARBOX.md](docs/GEARBOX.md).
 
-## Current build — 2026-12-02
+## Latest local build — 2026-12-03
 
-Updated to Ragtime upstream `8e33a5c`, Data2G **0.6.0 HF** (`770c594`)
+Updated to Ragtime **0.5.0-beta**, upstream `ef6cd5f`, Data2G **0.6.0 HF** (`770c594`)
 and sotto `da438c7`. Data2G 0.6.0 uses **protocol 16** and cannot communicate
 over the air with 0.5.x protocol-15 stations. Keep the previous app when
 working with older stations. Existing Ragtime preferences and logs are retained.
