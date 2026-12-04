@@ -75,5 +75,6 @@ for candidate in app.rglob("*"):
             subprocess.run(["install_name_tool", "-delete_rpath", path, str(binary)], check=True)
 PY_DEPENDENCIES
 
+python3 "$(dirname "$0")/finalize-radio-arcade.py" "$app"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
