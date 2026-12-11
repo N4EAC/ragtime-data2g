@@ -12,7 +12,7 @@ and on which band, each of your friends gets through, so it can tell you
 who is likely around now, and the best time of day to check in to the
 D2G net to find them.
 
-Status: 0.5.0 beta 3 for macOS. Ragtime connects to data2g-host,
+Status: 0.5.0 beta 4 for macOS. Ragtime connects to data2g-host,
 chats on the D2G broadcast group. Current features include:
 - "Globus," which plots your friend's maidenhead coordinates
    on a globe,
@@ -71,6 +71,14 @@ Our macOS frequency controls, persistent Clear, logs and separate app settings
 remain available. The bundled edition includes Data2G 1.0.0-beta2 HF and its monitor;
 the standalone edition connects to an external Soft TNC.
 
+## Included Ragtime Prop
+
+Ragtime Prop 0.1.13 adds a native **Propagation** tab with live KC2G MUF/NVIS
+charts, map navigation, station overlays and path estimates. The renderer is
+included with the private Python runtime. Internet is required; this add-on
+does not transmit or tune the radio. Manage it under **Settings > Plugins**.
+See [integration and attribution](docs/RAGTIME-PROP-MACOS.md).
+
 ## Included pixelQSO
 
 pixelQSO 0.3.4 adds a native image-card gallery, send/receive and Contacts
@@ -98,7 +106,7 @@ protocol 16; the version label alone did not identify their wire format.
 
 ## Downloads
 
-The current published macOS release is 0.5.0 beta 3; published ZIP and DMG packages
+The current published macOS release is 0.5.0 beta 4; published ZIP and DMG packages
 are listed on the release page below. The macOS app bundles Data2G v1.0.0-beta2
 and sotto v3.8 for Apple Silicon with macOS 27 or later. Packages are ad hoc
 signed and have no Apple notarization.

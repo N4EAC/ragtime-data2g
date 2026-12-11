@@ -4,7 +4,7 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
-## Local update — 2026-12-11
+## 0.5.0 beta 4 — 2026-12-11
 
 - Add Ragtime Prop 0.1.13 (`d809147`) alongside Radio Arcade and pixelQSO.
 - Include its pinned resvg-py 0.5.0 macOS renderer and original notices;
