@@ -2,7 +2,7 @@ if(NOT APPLE)
     message(FATAL_ERROR "The built-in modem is currently supported on macOS.")
 endif()
 if(NOT EXISTS "${RAGTIME_DATA2G_SOURCE_DIR}/native/CMakeLists.txt")
-    message(FATAL_ERROR "Point RAGTIME_DATA2G_SOURCE_DIR at a Data2G checkout (tested with v0.6.0 HF).")
+    message(FATAL_ERROR "Point RAGTIME_DATA2G_SOURCE_DIR at a Data2G checkout (tested with v1.0.0-beta3 HF).")
 endif()
 
 # Ragtime's bandwidth controls and audio taps use the HF modem profile.

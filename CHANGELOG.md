@@ -4,6 +4,16 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## 0.5.0 beta 5 — 2026-12-11
+
+- Update the built-in HF modem to upstream Data2G 1.0.0-beta3 (`5bd22dd`).
+- Include its OFDM cell/interleaver permutation, smooth transmit look-ahead
+  limiter, forward-format broadcast handling and ARQ reply/hold fixes.
+- **On-air incompatibility:** beta3 cannot communicate with beta1 or beta2,
+  although its HF protocol number remains 16. Upgrade both ends together.
+- Preserve Ragtime, Sotto, frequency controls, Ear, Modem Monitor, logs and
+  the Radio Arcade, pixelQSO and Ragtime Prop plugins.
+
 ## 0.5.0 beta 4 — 2026-12-11
 
 - Add Ragtime Prop 0.1.13 (`d809147`) alongside Radio Arcade and pixelQSO.
