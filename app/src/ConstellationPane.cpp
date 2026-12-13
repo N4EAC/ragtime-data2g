@@ -27,6 +27,7 @@ void ConstellationPane::clear()
 
 void ConstellationPane::setPlot(ModemConstellation plot)
 {
+    SetToolTip(wxString::FromUTF8(plot.mode) + (plot.live ? " · receiving" : plot.lost ? " · lost" : " · received"));
     plot_ = std::move(plot);
     Refresh();
 }
