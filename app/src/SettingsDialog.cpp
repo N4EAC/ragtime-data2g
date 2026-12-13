@@ -292,9 +292,9 @@ wxWindow* SettingsDialog::stationPage(wxNotebook* book, const StationPrefs& pref
                                    "it there at once, so you can watch the ALC meter as you go; Cancel puts back "
                                    "the level it had, and data2g-host keeps it after Ragtime quits. With Auto "
                                    "ALC on, it moves the level from here to keep the ALC near 55%: up to 6 dB "
-                                   "over it, up to 20 dB under."
-                                 : "data2g-host's transmit audio level (TXPOWER). It needs data2g-host connected, "
-                                   "and one from Data2G PR #122 on; until then set its --output-volume.");
+                                   "over it, up to 20 dB under.")
+                                 : _("data2g-host's transmit audio level (TXPOWER). It needs data2g-host connected, "
+                                   "and one from Data2G PR #122 on; until then set its --output-volume."));
     if (prefs.usesBuiltInModem())
         txLevel_->SetToolTip(txLevel_->GetToolTipText() + "\nThe built-in modem's maximum is 0 dB.");
     // Sent a few times a second at most while it turns, and the last turn
@@ -369,7 +369,7 @@ wxWindow* SettingsDialog::stationPage(wxNotebook* book, const StationPrefs& pref
     answerRollCalls_->SetToolTip(_("A station's check-in calls the roll: every Ragtime that hears it answers with a Hand, "
                                  "10.6 s of narrow tones carrying your callsign, locator and whether you take "
                                  "sessions, all stations at once. Not while you ragchew. Requires a modem with "
-                                 "Hand support, included in the built-in Data2G modem.");
+                                 "Hand support, included in the built-in Data2G modem."));
     broadcast->Add(answerRollCalls_, 0, wxLEFT | wxRIGHT | wxBOTTOM, 6);
     qrtOnClose_ = new wxCheckBox(box, wxID_ANY, _("Offer to send a QRT when Ragtime closes"));
     qrtOnClose_->SetValue(prefs.qrtOnClose);
