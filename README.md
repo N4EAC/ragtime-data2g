@@ -12,7 +12,7 @@ and on which band, each of your friends gets through, so it can tell you
 who is likely around now, and the best time of day to check in to the
 D2G net to find them.
 
-Status: 0.5.0 beta 5 for macOS. Ragtime connects to data2g-host,
+Status: 0.6.0 beta 1 for macOS. Ragtime connects to data2g-host,
 chats on the D2G broadcast group. Current features include:
 - "Globus," which plots your friend's maidenhead coordinates
    on a globe,
@@ -118,7 +118,7 @@ compatibility. Official 0.6.x and earlier protocol-15 stations are also incompat
 
 ## Downloads
 
-The current published macOS release is 0.5.0 beta 5; published ZIP and DMG packages
+The current published macOS release is 0.6.0 beta 1; published ZIP and DMG packages
 are listed on the release page below. The macOS app bundles Data2G v1.0.0-beta3
 and sotto v3.8 for Apple Silicon with macOS 27 or later. Packages are ad hoc
 signed and have no Apple notarization.
@@ -140,15 +140,21 @@ folder in your home folder or its `src`, `git`, `code`, `projects`,
 `Projects`, `repos` or `dev` folder. Otherwise load the file with **Load
 thresholds...** in the gearshift. See [docs/GEARBOX.md](docs/GEARBOX.md).
 
-## Current build — 2026-12-11
+## Current build — 2026-12-12
 
-Ragtime **0.5.0-beta** (`ef6cd5f`), Data2G **1.0.0-beta3 HF** (`5bd22dd`)
-and Sotto `d98494b`. Beta3 includes upstream's OFDM interleaver/cell permutation,
-smooth transmit limiter and ARQ reply/hold fixes. The permutation distributes
-codewords across carriers and repetitions to reduce concentrated losses in fading.
-It changes the on-air format: **beta1 and beta2 stations must upgrade**.
-Existing Ragtime preferences, logs and all three packaged plugins are retained.
-See [integration and validation notes](docs/DATA2G-BETA3-MACOS.md).
+Based on upstream Ragtime **0.6.0-beta** (`a26e635`). Includes its per-frequency
+bandwidth, antenna tuner, QSY/QRT, language, phone/desktop and control-socket
+improvements while preserving our editable frequency field, TextEdit action,
+icons, startup animation, log-folder menu and packaged plugins.
+
+Built-in Mac microphones and speakers recover from stale saved radio exclusions.
+Devices actively used for modem audio remain excluded from voice use.
+The bundled Data2G **1.0.0-beta3 HF** (`5bd22dd`) monitor enables live constellation
+previews while open and reports stopped-modem or missing-audio states.
+Beta3 remains incompatible with beta1/beta2: all communicating stations must upgrade.
+
+Sotto `d98494b`, Radio Arcade, pixelQSO and Ragtime Prop remain included.
+Existing preferences and logs are retained.
 
 ## Building
 

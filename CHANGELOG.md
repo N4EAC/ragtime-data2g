@@ -4,6 +4,19 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## 0.6.0 beta 1 — 2026-12-12
+
+- Integrate upstream Ragtime 0.6.0-beta (`a26e635`), including bandwidth-aware
+  frequency presets, QSY/QRT, antenna-tuner controls, languages, phone/desktop
+  support, local control socket and broadcast-format fixes.
+- Restore built-in Mac microphones/speakers hidden by stale radio-card memories;
+  active radio devices and remembered external radio cards remain excluded.
+- Preserve manual frequency entry, preset comments, TextEdit, Clear buttons,
+  session logs, branding, About revisions/date and all three packaged plugins.
+- Enable the built-in Data2G monitor's live preview while open, stop it when
+  closed, and show waiting-for-audio/stopped-engine diagnostics.
+- Keep Data2G 1.0.0-beta3 HF (`5bd22dd`); it is incompatible with beta1/beta2.
+
 ## 0.5.0 beta 5 — 2026-12-11
 
 - Update the built-in HF modem to upstream Data2G 1.0.0-beta3 (`5bd22dd`).
