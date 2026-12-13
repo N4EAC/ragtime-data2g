@@ -22,6 +22,11 @@ chats on the D2G broadcast group. Current features include:
   host uses the local `mode_thresholds.json` file described below.
 - Peer-to-peer sessions, which feature automatic rate negotiation and
   file transfer.
+- Plain text with stations that aren't running Ragtime: a terminal or
+  another chat client on the far end of a session gets what you type
+  as plain lines, and its lines show in the Session tab, marked plain
+  text; a frame of text heard on the D2G group shows in the Broadcast
+  tab the same way (docs/PROTOCOL.md, "Plain text").
 - Group file transfer which includes repair rounds.
 - Progressive inline images using JPEG 2000, or the much more impressive
   [Cool-Chic](https://github.com/Orange-OpenSource/Cool-Chic) low complexity
@@ -37,6 +42,13 @@ chats on the D2G broadcast group. Current features include:
   while it is still arriving. The deck's Rate picks. Voice over Data2G
   is data, so it goes wherever Data2G runs; at 2,400 it is a gear
   5-and-up feature, and the slower rates take it lower.
+- Phones at the shack: with "Let phones sit at this station" ticked in
+  Settings > Station, Raggety (Ragtime for Android) on a phone on the
+  same network becomes a second screen for this Ragtime, paired once
+  with a six-digit code from View > Phones... It chats, ragchews and
+  sends pictures, voice and files through this station's modem and
+  radio. Off by default, and not encrypted: for a network you trust
+  ([docs/ANDROID.md](docs/ANDROID.md), "The desktop seat").
 
 ## Data2G
 
@@ -143,7 +155,7 @@ See [integration and validation notes](docs/DATA2G-BETA3-MACOS.md).
 On Ubuntu 24.04:
 
     sudo apt-get install build-essential cmake pkg-config libwxgtk3.2-dev libgtk-3-dev libhamlib-dev libpipewire-0.3-dev \
-        libopenjp2-7-dev libwebp-dev libheif-dev libheif-plugin-libde265 git
+        libopenjp2-7-dev libwebp-dev libheif-dev libheif-plugin-libde265 gettext git
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build -j$(nproc)
     ctest --test-dir build --output-on-failure
@@ -151,7 +163,7 @@ On Ubuntu 24.04:
 
 On Fedora 44:
 
-    sudo dnf install wxGTK-devel libde265-devel libheif-devel openjpeg-devel libwebp-devel pipewire-devel hamlib-devel
+    sudo dnf install wxGTK-devel libde265-devel libheif-devel openjpeg-devel libwebp-devel pipewire-devel hamlib-devel gettext
 
 ### macOS
 
@@ -271,8 +283,9 @@ activity arrives.
 
 For Android, [android/README.md](android/README.md) has the development
 APK, its setup and the fake-host tests. The phone app has a native UI of
-its own over the same C++ core: chat, files, pictures and the gearshift,
-with voice still to come.
+its own over the same C++ core: chat, files, pictures, voice, reading
+aloud and the gearshift, with its own Data2G modem or seated at a
+desktop Ragtime.
 
 ### Libraries
 
@@ -290,6 +303,8 @@ have them under their own names.
 | OpenJPEG 2.5 and libwebp | `libopenjp2-7-dev libwebp-dev` | Inline pictures: JPEG 2000 both ways, WebP read | `-DRAGTIME_PICTURES=OFF` |
 | libheif, with its libde265 plugin | `libheif-dev libheif-plugin-libde265` | Pictures read from HEIF (phones' `.heic`) | `-DRAGTIME_HEIF=OFF` |
 | git | `git` | Building libsotto for voice when configuring (below) | `-DRAGTIME_BUILD_SOTTO=OFF`, or a warning and no voice |
+| gettext | `gettext` | The translations (`po/`), compiled when building | A warning, and English only |
+| wxWidgets' own translations | `wx3.2-i18n` | wxWidgets' own words in those languages, at run time (GTK's buttons come with the desktop's language pack) | Those stay in English |
 
 Warnings are errors by default. If a compiler we haven't tried stops
 the build on a warning, `-DRAGTIME_WERROR=OFF` lets it finish, and we'd
