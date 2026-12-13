@@ -521,3 +521,5 @@ Codec 2's own test recordings and on these datasets, both under
 - [LibriSpeech](https://www.openslr.org/12) (dev-clean), Vassil Panayotov,
   Guoguo Chen, Daniel Povey and Sanjeev Khudanpur, 2015, from LibriVox
   recordings.
+
+[macOS 0.6.0 integration and validation](docs/MACOS-060-INTEGRATION.md)
