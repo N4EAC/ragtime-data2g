@@ -133,7 +133,6 @@ void DialReader::disconnected()
     filter_.reset();
     sent_.reset();
     reading_.reset();
-    tuneWrite_.reset();
     tuner_.reset();
     tunerWrite_ = false;
     inMode_ = false;

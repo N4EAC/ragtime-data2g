@@ -102,6 +102,7 @@ ModemMonitor::ModemMonitor(wxWindow* parent, EmbeddedModem& modem, bool onTop)
 
 void ModemMonitor::setOpen(bool open)
 {
+    modem_.setMonitorOpen(open);
     if (open)
     {
         poll();
@@ -123,7 +124,7 @@ void ModemMonitor::reset(const wxString& error)
     update(status_, error.empty() ? wxString("Built-in Data2G stopped") : error);
     for (auto* field : {channel_, ptt_, link_, mode_, traffic_, capture_, playback_, decode_})
         update(field, "—");
-    update(burst_, "Waiting for an RX burst");
+    update(burst_, "Waiting for a detected Data2G RX burst");
     plot_->clear();
     if (IsShown()) poll();
 }
@@ -131,9 +132,17 @@ void ModemMonitor::reset(const wxString& error)
 void ModemMonitor::poll()
 {
     const auto state = modem_.telemetry();
-    if (!state) return;
+    if (!state)
+    {
+        update(status_, status_->GetToolTipText().empty() ? wxString("Built-in Data2G stopped")
+                                                        : status_->GetToolTipText());
+        return;
+    }
 
-    update(status_, wxString::FromUTF8(state->audio));
+    wxString audio = wxString::FromUTF8(state->audio);
+    if (!state->audioProblem.empty()) audio += " · " + wxString::FromUTF8(state->audioProblem);
+    else if (!state->audioSamples) audio += " · waiting for radio audio";
+    update(status_, audio);
     update(channel_, state->busy ? "Busy" : "Clear");
     update(ptt_, state->ptt ? "Requested" : "Off");
     update(link_, wxString::FromUTF8(state->link));

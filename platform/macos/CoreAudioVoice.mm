@@ -263,7 +263,7 @@ private:
         state_.available = snapshot_.problem.empty();
         state_.problem = snapshot_.problem;
         const auto graph = macos::deviceGraph(snapshot_);
-        remembered_ = macos::rememberRelated(graph, remembered_);
+        remembered_ = macos::rememberRelated(graph, macos::persistentRadioDevices(snapshot_, remembered_));
         state_.devices = voice::devices(graph, remembered_);
         remembered_ = voice::rememberRadio(remembered_, state_.devices.radioNow);
         state_.microphone = voice::pickDevice(state_.devices.microphones, state_.devices,

@@ -8,6 +8,7 @@
 #include <libproc.h>
 
 #include "MicrophonePermission.h"
+#include "CoreAudioDevices.h"
 
 #include <algorithm>
 #include <atomic>
@@ -438,6 +439,7 @@ private:
             if (samples_ && !input_.open()) openInput();
             if (changed_) changed_();
         }
+        remembered_ = macos::persistentRadioDevices(macos::readDevices(), remembered_);
         auto snapshot = deviceGraph(true);
         if (snapshot.keys == graphKeys_) return;
         graphKeys_ = std::move(snapshot.keys);

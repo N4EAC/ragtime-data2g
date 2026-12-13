@@ -70,6 +70,7 @@ std::string EmbeddedModem::start(const StationPrefs& prefs)
         args.mycall = prefs.callsign;
         args.kiss_port = prefs.kissPort;
         args.command_port = prefs.commandPort;
+        args.live_constellation = monitorOpen_;
         args.rig = false; // Ragtime's existing rig control owns Hamlib.
         args.tci = prefs.modem.tci;
         if (args.tci) args.tci_host = prefs.modem.tciHost;
@@ -101,6 +102,15 @@ void EmbeddedModem::stop()
     station_.reset();
     earSamples_ = 0;
     ragtime::audio::releaseCoreAudioRadioDevices();
+}
+
+void EmbeddedModem::setMonitorOpen(bool open)
+{
+    monitorOpen_ = open;
+    if (!station_ || !station_->running()) return;
+    auto args = station_->args();
+    args.live_constellation = open;
+    station_->update(args);
 }
 
 void EmbeddedModem::readEarAudio(ragtime::audio::EarAudio& ear)
@@ -156,6 +166,8 @@ std::optional<ModemTelemetry> EmbeddedModem::telemetry() const
     out.mode = link.mode;
     if (const auto* mode = data2g::arq::mode(link.mode))
         out.mode += " · " + std::to_string(std::lround(data2g::arq::width_hz(*mode))) + " Hz";
+    station_->input_tail(0, &out.audioSamples);
+    out.audioProblem = station_->audio_trouble();
     out.busy = station_->busy();
     out.ptt = station_->ptt();
     out.rxBytes = link.rx_bytes;

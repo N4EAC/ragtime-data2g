@@ -28,6 +28,8 @@ struct ModemConstellation
 struct ModemTelemetry
 {
     std::string audio;
+    std::string audioProblem;
+    std::uint64_t audioSamples = 0;
     std::string link;
     std::string mode;
     bool busy = false;
@@ -59,6 +61,7 @@ public:
     ~EmbeddedModem();
     std::string start(const StationPrefs& prefs);
     void stop();
+    void setMonitorOpen(bool open);
     void readEarAudio(ragtime::audio::EarAudio& ear);
     std::optional<ModemConstellation> takeConstellation();
     std::optional<ModemTelemetry> telemetry() const;
@@ -72,6 +75,7 @@ private:
     std::unique_ptr<data2g::app::Station> station_;
     wxTimer timer_;
     Failure onFailure_;
+    bool monitorOpen_ = false;
     std::uint64_t earSamples_ = 0;
 };
 
