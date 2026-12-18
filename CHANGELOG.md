@@ -4,6 +4,17 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## Local update — 2026-12-18
+
+- Adopt official Data2G 1.0.0-beta4 HF (`ed91028`) in bundled Ragtime.
+- Include upstream disconnect/abort fixes, the updated mode predictor,
+  receiver/front improvements and compact broadcast framing.
+- **Broadcast compatibility changes from previous 1.0 betas.** Ragtime
+  broadcast peers must upgrade together. Connected-session compatibility
+  with beta3 is retained upstream.
+- Keep the current Ragtime, Sotto, macOS audio recovery, Ear, Modem Monitor,
+  editable frequency controls, settings/logs and three packaged plugins.
+
 ## 0.6.0 beta 1 — 2026-12-12
 
 - Integrate upstream Ragtime 0.6.0-beta (`a26e635`), including bandwidth-aware
