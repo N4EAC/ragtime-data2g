@@ -672,6 +672,7 @@ void PluginHost::appsMayHaveChanged()
 void PluginHost::cardClicked(const std::string& plugin, const std::string& tab, const std::string& id,
                              const std::string& button)
 {
+    if (tabs_) tabs_->allowFocus(plugin);
     if (plugin::Link* l = link(plugin)) l->cardClicked(tab, id, button, HostConnection::nowMs());
 }
 
@@ -688,6 +689,7 @@ void PluginHost::openNotice(const plugin::Notice& n)
     {
         Plugin& p = *pp;
         if (p.manifest.app != n.app || !p.on || p.state == State::Broken) continue;
+        if (tabs_) tabs_->allowFocus(p.manifest.id);
         uint64_t now = HostConnection::nowMs();
         if (p.link && p.link->started())
         {
@@ -947,12 +949,14 @@ void PluginHost::globusInvoke(const std::string& id, const std::string& item, co
 {
     Plugin* p = find(id);
     if (p == nullptr || !p->link || !p->link->started()) return;
+    if (tabs_) tabs_->allowFocus(id);
     p->link->globusMenuInvoked(item, withMark(spot, id, marks), HostConnection::nowMs());
 }
 
 void PluginHost::showWindow(const std::string& id)
 {
     Plugin* p = find(id);
+    if (tabs_) tabs_->allowFocus(id);
     if (p != nullptr && p->link && p->link->started()) p->link->raiseWindow(HostConnection::nowMs());
 }
 

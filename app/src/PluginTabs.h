@@ -44,6 +44,7 @@ public:
     // Auto-started plugins create their tabs without changing the operator's
     // page. Selecting that plugin's page enables its normal focus requests.
     void backgroundStart(const std::string& plugin) { background_.insert(plugin); }
+    void allowFocus(const std::string& plugin) { background_.erase(plugin); }
 
     // From the plugin's Link (PluginHost passes them on, with its id).
     void changed(const std::string& plugin, const std::string& tab, const ragtime::plugin::TabLayout& layout,
