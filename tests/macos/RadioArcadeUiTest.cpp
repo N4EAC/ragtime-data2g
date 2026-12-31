@@ -41,7 +41,7 @@ bool inspect(MainFrame* frame,const char* name,const char* state,bool disable=fa
  }});
  wxCommandEvent menu(wxEVT_MENU,frame->GetMenuBar()->FindMenuItem("Settings","Plugins..."));frame->ProcessWindowEvent(menu);return matched;
 }
-void close(MainFrame* frame){frame->Close(true);for(int n=0;n<30;++n)settle();}
+void close(MainFrame* frame){std::fprintf(stderr,"UI phase: closing frame\n");frame->Close(true);for(int n=0;n<30;++n)settle();std::fprintf(stderr,"UI phase: frame closed\n");}
 int run(int argc,char** argv){
  if(argc!=2)return 2;int ac=1;wxApp::SetInstance(new TestApp);
  if(!wxEntryStart(ac,argv)||!wxTheApp->CallOnInit())return 77;
@@ -51,16 +51,19 @@ int run(int argc,char** argv){
  config->Write("/Modem/Enabled",false);config->Write("/Connection/Host","127.0.0.1");
  config->Write("/Connection/KissPort",48991L);config->Write("/Connection/CommandPort",48992L);
  config->Write("/Plugins/radio-arcade/Sends",false);config->Write("/Plugins/radio-arcade/Hands",false);config->Flush();
+ std::fprintf(stderr,"UI phase: initial startup\n");
  auto* frame=new MainFrame;frame->Show();
  for(int n=0;n<500&&!arcadeTab(frame);++n)settle();
  auto* book=find<TabBook>(frame);
  bool pixel=false; for(int n=0;n<500&&!pixel;++n){settle(); for(size_t i=0;book&&i<book->GetPageCount();++i)pixel=pixel||book->GetPageText(i).Contains("PixelQSO");}
  bool prop=false; for(int n=0;n<500&&!prop;++n){settle();for(size_t i=0;book&&i<book->GetPageCount();++i)prop=prop||book->GetPageText(i).Contains("Propagation");}
+ std::fprintf(stderr,"UI phase: plugins ready\n");
  bool nav=book&&book->GetPageCount()==6&&book->GetPageText(0).Contains("Broadcast")&&book->GetPageText(1).Contains("Session")&&book->GetPageText(2).Contains("Files");
  bool startup=book&&book->GetSelection()==0;
  bool userNavigation=false;
  if(book){for(size_t i=0;i<book->GetPageCount();++i)if(book->GetPageText(i).Contains("Propagation"))book->SetSelection(i);for(int n=0;n<25;++n)settle();userNavigation=book->GetPageText(book->GetSelection()).Contains("Propagation");}
  bool started=arcadeTab(frame)&&pixel&&prop&&inspect(frame,"Ragtime Prop","Running")&&inspect(frame,"PixelQSO","Running")&&inspect(frame,"Radio Arcade","Running",true);close(frame);
+ std::fprintf(stderr,"UI phase: delayed navigation startup\n");
  frame=new MainFrame;frame->Show();book=find<TabBook>(frame);if(book)book->SetSelection(1);
  bool lateProp=false;for(int n=0;n<500&&!lateProp;++n){settle();for(size_t i=0;book&&i<book->GetPageCount();++i)lateProp=lateProp||book->GetPageText(i).Contains("Propagation");}
  bool keptUserTab=lateProp&&book&&book->GetSelection()==1;
@@ -69,11 +72,14 @@ int run(int argc,char** argv){
  namespace fs=std::filesystem;fs::path local=std::string(argv[1])+".plugins/radio-arcade";fs::create_directories(local);
  std::ofstream(local/"plugin.json")<<R"({"id":"radio-arcade","name":"User Arcade Override","version":"test","api":1,"app":1,"run":["/usr/bin/false"],"start":"with_ragtime","uses":["tabs"]})";
  frame=new MainFrame;frame->Show();for(int n=0;n<30;++n)settle();
+ std::fprintf(stderr,"UI phase: override inspection\n");
  bool override=inspect(frame,"User Arcade Override","Off");close(frame);
  // A plugin that exits immediately must not take Ragtime down on a pipe write.
+ std::fprintf(stderr,"UI phase: short-lived plugin startup\n");
  config->Write("/Plugins/radio-arcade/On",true);config->Flush();
  frame=new MainFrame;frame->Show();for(int n=0;n<120;++n)settle();
  bool survivedPluginExit=frame->IsShown()&&!arcadeTab(frame);close(frame);
+ std::fprintf(stderr,"UI phase: socket/app cleanup\n");
  wxSocketBase::Shutdown();wxEntryCleanup();
  std::fprintf(stderr,"Packaged Arcade: start=%d default navigation=%d persistent off=%d installed override=%d\n",started,nav,disabled,override);
  std::fprintf(stderr,"Startup Broadcast=%d user plugin navigation=%d delayed plugin preserves Session=%d\n",startup,userNavigation,keptUserTab);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a real-app smoke driver and test packaged Arcade without a radio or external Python."""
-import argparse,os,plistlib,shlex,shutil,subprocess,tempfile
+import argparse,os,plistlib,shlex,shutil,subprocess,tempfile,time
 from pathlib import Path
 ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--build',type=Path,required=True);ap.add_argument('--app',type=Path,required=True)
@@ -22,4 +22,18 @@ with tempfile.TemporaryDirectory(prefix='ragtime-arcade-ui-') as folder:
  shutil.copy2(build/'arcade-ui',exe)
  subprocess.run(['codesign','--force','--deep','--sign','-',str(test)],check=True)
  env=os.environ.copy();env['PATH']='/usr/bin:/bin:/usr/sbin:/sbin';env.pop('PYTHONPATH',None);env.pop('PYTHONHOME',None);env['PIXELQSO_DATA_DIR']=str(root/'pixelqso-data');env['XDG_DATA_HOME']=str(root/'xdg')
- subprocess.run([str(exe),str(root/'test.conf')],env=env,check=True,timeout=60)
+ process=subprocess.Popen([str(exe),str(root/'test.conf')],env=env)
+ deadline=time.monotonic()+60
+ try:
+  try:
+   status=process.wait(timeout=25)
+  except subprocess.TimeoutExpired:
+   if process.poll() is None and shutil.which('sample'):
+    sample=build/'arcade-ui-slow-sample.txt'
+    subprocess.run(['sample',str(process.pid),'2','-file',str(sample)],check=False,timeout=5)
+    print('Slow GUI test stack sample:',sample,flush=True)
+   status=process.wait(timeout=max(0.1,deadline-time.monotonic()))
+  if status:raise subprocess.CalledProcessError(status,[str(exe)])
+ finally:
+  if process.poll() is None:
+   process.kill();process.wait()
