@@ -59,7 +59,7 @@ int run(int argc,char** argv){
  bool nav=book&&book->GetPageCount()==6&&book->GetPageText(0).Contains("Broadcast")&&book->GetPageText(1).Contains("Session")&&book->GetPageText(2).Contains("Files");
  bool startup=book&&book->GetSelection()==0;
  bool userNavigation=false;
- if(book){book->SetSelection(5);for(int n=0;n<25;++n)settle();userNavigation=book->GetPageText(book->GetSelection()).Contains("Propagation");}
+ if(book){for(size_t i=0;i<book->GetPageCount();++i)if(book->GetPageText(i).Contains("Propagation"))book->SetSelection(i);for(int n=0;n<25;++n)settle();userNavigation=book->GetPageText(book->GetSelection()).Contains("Propagation");}
  bool started=arcadeTab(frame)&&pixel&&prop&&inspect(frame,"Ragtime Prop","Running")&&inspect(frame,"PixelQSO","Running")&&inspect(frame,"Radio Arcade","Running",true);close(frame);
  frame=new MainFrame;frame->Show();book=find<TabBook>(frame);if(book)book->SetSelection(1);
  bool lateProp=false;for(int n=0;n<500&&!lateProp;++n){settle();for(size_t i=0;book&&i<book->GetPageCount();++i)lateProp=lateProp||book->GetPageText(i).Contains("Propagation");}

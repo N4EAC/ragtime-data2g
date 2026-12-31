@@ -864,6 +864,7 @@ std::vector<PluginHost::Submenu> PluginHost::submenus(const std::string& call) c
 void PluginHost::invoke(const std::string& id, const std::string& item, const std::string& call,
                         const std::string& from)
 {
+    if (tabs_) tabs_->allowFocus(id);
     Plugin* p = find(id);
     if (p == nullptr) return;
     if (item.empty() || !p->link || !p->link->started())
