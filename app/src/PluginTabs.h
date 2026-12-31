@@ -21,6 +21,7 @@
 
 #include <wx/bitmap.h>
 #include <wx/image.h>
+#include <wx/event.h>
 
 #include "ragtime/plugin/Link.h"
 #include "ragtime/plugin/Tab.h"
@@ -30,13 +31,13 @@ class wxWindow;
 class PluginTab;
 class wxAuiNotebookEvent;
 
-class PluginTabs
+class PluginTabs : public wxEvtHandler
 {
 public:
     // linkOf finds a plugin's Link by its id (null when it isn't running);
     // nameOf its name for the tab's tooltip.
     PluginTabs(TabBook* book, std::function<ragtime::plugin::Link*(const std::string& plugin)> linkOf);
-    ~PluginTabs();
+    ~PluginTabs() override;
 
     // The theme as plugins are told it: light or dark, and its colours.
     static ragtime::plugin::Theme theme();

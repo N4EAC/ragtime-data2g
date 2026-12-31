@@ -1295,10 +1295,7 @@ PluginTabs::PluginTabs(TabBook* book, std::function<plugin::Link*(const std::str
     book_->Bind(wxEVT_AUINOTEBOOK_PAGE_CHANGED, &PluginTabs::pageChanged, this);
 }
 
-PluginTabs::~PluginTabs()
-{
-    book_->Unbind(wxEVT_AUINOTEBOOK_PAGE_CHANGED, &PluginTabs::pageChanged, this);
-}
+PluginTabs::~PluginTabs() = default;
 
 void PluginTabs::pageChanged(wxAuiNotebookEvent& event)
 {
