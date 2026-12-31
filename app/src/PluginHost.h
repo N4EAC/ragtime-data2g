@@ -272,6 +272,7 @@ private:
     std::string reportLocator_;
     std::string reportBy_;
     bool closing_ = false;
+    bool initialScan_ = true;
 };
 
 #endif

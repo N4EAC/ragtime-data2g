@@ -140,7 +140,8 @@ std::optional<ModemConstellation> EmbeddedModem::takeConstellation()
     auto plot = station_->take_constellation();
     if (!plot) return std::nullopt;
     return ModemConstellation{std::move(plot->mode), plot->tones, plot->live, plot->lost,
-                              std::move(plot->symbols), std::move(plot->points)};
+                              std::move(plot->symbols), std::move(plot->points),
+                              std::move(plot->weights), std::move(plot->failed), plot->n_failed, plot->n_cw};
 }
 
 std::optional<ModemTelemetry> EmbeddedModem::telemetry() const

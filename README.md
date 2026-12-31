@@ -12,7 +12,7 @@ and on which band, each of your friends gets through, so it can tell you
 who is likely around now, and the best time of day to check in to the
 D2G net to find them.
 
-Status: 0.6.0 beta 1 for macOS. Ragtime connects to data2g-host,
+Status: 0.6.0 beta 2 for macOS. Ragtime connects to data2g-host,
 chats on the D2G broadcast group. Current features include:
 - "Globus," which plots your friend's maidenhead coordinates
    on a globe,
@@ -80,7 +80,7 @@ Includes upstream optional PSKReporter spotting (off by default), plugin layers
 and interactions on Globus, and burst scheduling measured from PTT-off.
 See [spotting](docs/PSKREPORTER.md) and [plugins](docs/PLUGINS.md).
 Our macOS frequency controls, persistent Clear, logs and separate app settings
-remain available. The bundled edition includes Data2G 1.0.0-beta4 HF and its monitor;
+remain available. The bundled edition includes Data2G 1.0.1 HF and its monitor;
 the standalone edition connects to an external Soft TNC.
 
 ## Included Ragtime Prop
@@ -111,15 +111,15 @@ edition's own data folder. Experimental Hand-discovery tests have known
 upstream failures; native tabs and standard game integration are validated.
 
 The suite uses Sotto `d98494b`; changes since `da438c7` affect watermark tools,
-not the speech codec. The bundled modem is Data2G **1.0.0-beta4**, HF protocol 16.
-**Beta4 broadcasts are incompatible with previous 1.0.0 betas.** Upgrade all communicating
-stations together. The protocol number remains 16, so it alone does not establish
-compatibility. Official 0.6.x and earlier protocol-15 stations are also incompatible.
+not the speech codec. The bundled modem is Data2G **1.0.1**, HF protocol 16.
+Data2G 1.0.1 is the stable 1.x modem release. It is incompatible on air with
+0.x releases; beta-era format changes also require peers to use compatible
+versions. Use stable 1.x at both ends for normal operation.
 
 ## Downloads
 
-The current published macOS release is 0.6.0 beta 1; published ZIP and DMG packages
-are listed on the release page below. The macOS app bundles Data2G v1.0.0-beta3
+The current published macOS release is 0.6.0 beta 2; published ZIP and DMG packages
+are listed on the release page below. The macOS app bundles Data2G v1.0.1
 and sotto v3.8 for Apple Silicon with macOS 27 or later. Packages are ad hoc
 signed and have no Apple notarization.
 [Ragtime macOS releases](https://github.com/N4EAC/ragtime-data2g/releases) · [Changelog](CHANGELOG.md)
@@ -140,7 +140,7 @@ folder in your home folder or its `src`, `git`, `code`, `projects`,
 `Projects`, `repos` or `dev` folder. Otherwise load the file with **Load
 thresholds...** in the gearshift. See [docs/GEARBOX.md](docs/GEARBOX.md).
 
-## Current local build — 2026-12-18
+## Current build — 2026-12-31
 
 Based on upstream Ragtime **0.6.0-beta** (`a26e635`). Includes its per-frequency
 bandwidth, antenna tuner, QSY/QRT, language, phone/desktop and control-socket
@@ -149,10 +149,11 @@ icons, startup animation, log-folder menu and packaged plugins.
 
 Built-in Mac microphones and speakers recover from stale saved radio exclusions.
 Devices actively used for modem audio remain excluded from voice use.
-The bundled Data2G **1.0.0-beta4 HF** (`ed91028`) monitor enables live constellation
+The bundled Data2G **1.0.1 HF** (`e6f22a5`) monitor enables live constellation
 previews while open and reports stopped-modem or missing-audio states.
-Beta4 changes broadcast compatibility: Ragtime broadcast peers must upgrade together.
-Connected-session compatibility with beta3 is retained upstream.
+Stable 1.x modem operation replaces the prior beta build.
+The main window opens on Broadcast while plugins initialize in background;
+selecting a plugin tab enables its normal focus requests.
 
 Sotto `d98494b`, Radio Arcade, pixelQSO and Ragtime Prop remain included.
 Existing preferences and logs are retained.
@@ -174,13 +175,13 @@ On Fedora 44:
 
 ### macOS
 
-The integrated modem uses Data2G v1.0.0-beta4 at commit
-`ed910284f53592f286f74bbf2b9516fc6ce95e19`. Use a separate checkout for
+The integrated modem uses Data2G v1.0.1 at commit
+`e6f22a50d6c42ac737b74a7e761cab526595fc76`. Use a separate checkout for
 this build. The bundled modem uses the HF profile; the experimental FM
-profile is not enabled. [Data2G v1.0.0-beta4](https://github.com/arodland/Data2G/releases/tag/v1.0.0-beta4)
+profile is not enabled. [Data2G v1.0.1](https://github.com/arodland/Data2G/releases/tag/v1.0.1)
 
     git clone https://github.com/arodland/Data2G.git ../Data2G-ragtime
-    git -C ../Data2G-ragtime checkout ed910284f53592f286f74bbf2b9516fc6ce95e19
+    git -C ../Data2G-ragtime checkout e6f22a50d6c42ac737b74a7e761cab526595fc76
 
 Install the build dependencies with Homebrew:
 
@@ -280,7 +281,7 @@ With `--config PATH`, the list is stored at `PATH.frequencies.txt`.
 
 Frequency changes are unavailable while disconnected or transmitting.
 The built-in modem's transmit audio and Auto ALC are capped at 0 dB,
-matching Data2G v1.0.0-beta4.
+matching Data2G v1.0.1.
 **About Ragtime** lists the Ragtime version, built-in Data2G version, loaded
 sotto format, and bundled sotto revision.
 

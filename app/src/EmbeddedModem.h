@@ -23,6 +23,9 @@ struct ModemConstellation
     bool lost;
     std::vector<std::complex<float>> symbols;
     std::vector<std::complex<float>> points;
+    std::vector<float> weights = {};
+    std::vector<std::uint8_t> failed = {};
+    int failedCodewords = 0, codewords = 0;
 };
 
 struct ModemTelemetry

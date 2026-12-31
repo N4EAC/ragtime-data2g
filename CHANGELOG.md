@@ -4,6 +4,17 @@ Changes to the Ragtime fork with bundled Data2G for macOS. Dates use
 America/New_York. Entries summarize this fork's packaged releases; the
 upstream projects retain their own histories.
 
+## 0.6.0 beta 2 — 2026-12-31
+
+- Update the bundled modem to stable Data2G 1.0.1 (`e6f22a5`), including
+  upstream receiver, session, transmit and CPM performance fixes.
+- Open on Broadcast. Auto-started plugin tabs initialize in the background,
+  including delayed Propagation startup; ordinary tab navigation remains available.
+- Match Data2G's constellation shading: dim faded carriers and mark failed
+  codewords amber, retaining live previews and decode-attempt telemetry.
+- Preserve macOS audio recovery, frequency entry/presets, logs, branding,
+  About details and all three packaged plugins.
+
 ## Local update — 2026-12-18
 
 - Adopt official Data2G 1.0.0-beta4 HF (`ed91028`) in bundled Ragtime.

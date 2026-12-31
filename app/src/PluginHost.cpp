@@ -153,6 +153,7 @@ PluginHost::Plugin* PluginHost::find(const std::string& id)
 
 void PluginHost::scan()
 {
+    const bool startup = std::exchange(initialScan_, false);
     std::vector<std::pair<std::string, bool>> folders;   // folder, dev
     for (const std::string& f : devPlugins())
     {
@@ -243,7 +244,10 @@ void PluginHost::scan()
         plugins_.push_back(std::move(p));
         Plugin& added = *plugins_.back();
         if (added.state == State::Waiting && added.manifest.start == plugin::Manifest::Start::WithRagtime)
+        {
+            if (startup && tabs_) tabs_->backgroundStart(added.manifest.id);
             start(added, "with Ragtime");
+        }
     }
     if (hooks_.changed) hooks_.changed();
 }

@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <utility>
@@ -27,6 +28,7 @@
 class TabBook;
 class wxWindow;
 class PluginTab;
+class wxAuiNotebookEvent;
 
 class PluginTabs
 {
@@ -38,6 +40,10 @@ public:
 
     // The theme as plugins are told it: light or dark, and its colours.
     static ragtime::plugin::Theme theme();
+
+    // Auto-started plugins create their tabs without changing the operator's
+    // page. Selecting that plugin's page enables its normal focus requests.
+    void backgroundStart(const std::string& plugin) { background_.insert(plugin); }
 
     // From the plugin's Link (PluginHost passes them on, with its id).
     void changed(const std::string& plugin, const std::string& tab, const ragtime::plugin::TabLayout& layout,
@@ -76,7 +82,9 @@ private:
     using Key = std::pair<std::string, std::string>;   // plugin, tab
     PluginTab* find(const std::string& plugin, const std::string& tab) const;
     void remove(const Key& key);
+    void pageChanged(wxAuiNotebookEvent& event);
 
+    std::set<std::string> background_;
     TabBook* book_;
     std::function<ragtime::plugin::Link*(const std::string&)> linkOf_;
     std::map<Key, PluginTab*> tabs_;

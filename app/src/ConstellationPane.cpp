@@ -81,7 +81,12 @@ void ConstellationPane::paint(wxPaintEvent&)
         // Outliers and nonfinite estimates cannot contribute a visible pixel.
         if (!(point.m_x >= 0 && point.m_x < side && point.m_y >= 0 && point.m_y < side)) continue;
         const double t = plot_->tones && count > 1 ? double(i) / double(count - 1) : 1.0;
-        canvas.SetBrush(wxBrush(wxColour(0, int(120 + 135 * t), int(255 - 135 * t), 140)));
+        const float weight = i < plot_->weights.size() && std::isfinite(plot_->weights[i])
+                                 ? std::clamp(plot_->weights[i], 0.0f, 1.0f) : 0.5f;
+        const int alpha = static_cast<int>(255 * (0.15f + 0.8f * weight));
+        const bool failed = i < plot_->failed.size() && plot_->failed[i];
+        canvas.SetBrush(wxBrush(failed ? wxColour(0xe6, 0xa0, 0x1e, alpha)
+                                      : wxColour(0, int(120 + 135 * t), int(255 - 135 * t), alpha)));
         canvas.DrawRectangle(std::floor(point.m_x), std::floor(point.m_y), 1, 1);
     }
 
@@ -105,6 +110,8 @@ void ConstellationPane::paint(wxPaintEvent&)
     auto label = wxString::FromUTF8(plot_->mode);
     if (plot_->live) label += " (live)";
     else if (plot_->lost) label += " (lost)";
+    else if (plot_->failedCodewords)
+        label += wxString::Format(" (%d/%d decoded)", plot_->codewords - plot_->failedCodewords, plot_->codewords);
     canvas.SetFont(GetFont(), wxColour(128, 128, 128));
     canvas.DrawText(label, 4, 2);
 }

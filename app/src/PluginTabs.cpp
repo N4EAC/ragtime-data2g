@@ -1292,9 +1292,22 @@ PluginTabs::PluginTabs(TabBook* book, std::function<plugin::Link*(const std::str
     : book_(book), linkOf_(std::move(linkOf))
 {
     wxImage::AddHandler(new wxPNGHandler);
+    book_->Bind(wxEVT_AUINOTEBOOK_PAGE_CHANGED, &PluginTabs::pageChanged, this);
 }
 
-PluginTabs::~PluginTabs() = default;
+PluginTabs::~PluginTabs()
+{
+    book_->Unbind(wxEVT_AUINOTEBOOK_PAGE_CHANGED, &PluginTabs::pageChanged, this);
+}
+
+void PluginTabs::pageChanged(wxAuiNotebookEvent& event)
+{
+    const int selected = event.GetSelection();
+    if (selected >= 0 && static_cast<size_t>(selected) < book_->GetPageCount())
+        for (const auto& [key, tab] : tabs_)
+            if (tab == book_->GetPage(static_cast<size_t>(selected))) background_.erase(key.first);
+    event.Skip();
+}
 
 plugin::Theme PluginTabs::theme()
 {
@@ -1318,6 +1331,7 @@ PluginTab* PluginTabs::find(const std::string& plugin, const std::string& tab) c
 void PluginTabs::changed(const std::string& plugin, const std::string& tab, const plugin::TabLayout& layout,
                          bool opened, bool focus)
 {
+    focus = focus && background_.count(plugin) == 0;
     PluginTab* t = find(plugin, tab);
     if (t == nullptr)
     {
@@ -1526,6 +1540,7 @@ void PluginTabs::pluginGone(const std::string& plugin)
 
 bool PluginTabs::show(const std::string& plugin)
 {
+    background_.erase(plugin);
     for (const auto& [key, t] : tabs_)
     {
         if (key.first != plugin) continue;

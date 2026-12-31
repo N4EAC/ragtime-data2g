@@ -57,8 +57,13 @@ int run(int argc,char** argv){
  bool pixel=false; for(int n=0;n<500&&!pixel;++n){settle(); for(size_t i=0;book&&i<book->GetPageCount();++i)pixel=pixel||book->GetPageText(i).Contains("PixelQSO");}
  bool prop=false; for(int n=0;n<500&&!prop;++n){settle();for(size_t i=0;book&&i<book->GetPageCount();++i)prop=prop||book->GetPageText(i).Contains("Propagation");}
  bool nav=book&&book->GetPageCount()==6&&book->GetPageText(0).Contains("Broadcast")&&book->GetPageText(1).Contains("Session")&&book->GetPageText(2).Contains("Files");
+ bool startup=book&&book->GetSelection()==0;
+ bool userNavigation=false;
+ if(book){book->SetSelection(5);for(int n=0;n<25;++n)settle();userNavigation=book->GetPageText(book->GetSelection()).Contains("Propagation");}
  bool started=arcadeTab(frame)&&pixel&&prop&&inspect(frame,"Ragtime Prop","Running")&&inspect(frame,"PixelQSO","Running")&&inspect(frame,"Radio Arcade","Running",true);close(frame);
- frame=new MainFrame;frame->Show();for(int n=0;n<30;++n)settle();
+ frame=new MainFrame;frame->Show();book=find<TabBook>(frame);if(book)book->SetSelection(1);
+ bool lateProp=false;for(int n=0;n<500&&!lateProp;++n){settle();for(size_t i=0;book&&i<book->GetPageCount();++i)lateProp=lateProp||book->GetPageText(i).Contains("Propagation");}
+ bool keptUserTab=lateProp&&book&&book->GetSelection()==1;
  bool disabled=!arcadeTab(frame)&&inspect(frame,"Radio Arcade","Off");close(frame);
  // A separately installed version stays in charge, even with a packaged copy.
  namespace fs=std::filesystem;fs::path local=std::string(argv[1])+".plugins/radio-arcade";fs::create_directories(local);
@@ -67,7 +72,8 @@ int run(int argc,char** argv){
  bool override=inspect(frame,"User Arcade Override","Off");close(frame);
  wxSocketBase::Shutdown();wxEntryCleanup();
  std::fprintf(stderr,"Packaged Arcade: start=%d default navigation=%d persistent off=%d installed override=%d\n",started,nav,disabled,override);
- return started&&nav&&disabled&&override?0:1;
+ std::fprintf(stderr,"Startup Broadcast=%d user plugin navigation=%d delayed plugin preserves Session=%d\n",startup,userNavigation,keptUserTab);
+ return started&&nav&&disabled&&override&&startup&&userNavigation&&keptUserTab?0:1;
 }
 int main(int argc,char** argv){
 #ifdef RAGTIME_EMBED_DATA2G
