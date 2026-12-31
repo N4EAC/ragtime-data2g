@@ -70,10 +70,15 @@ int run(int argc,char** argv){
  std::ofstream(local/"plugin.json")<<R"({"id":"radio-arcade","name":"User Arcade Override","version":"test","api":1,"app":1,"run":["/usr/bin/false"],"start":"with_ragtime","uses":["tabs"]})";
  frame=new MainFrame;frame->Show();for(int n=0;n<30;++n)settle();
  bool override=inspect(frame,"User Arcade Override","Off");close(frame);
+ // A plugin that exits immediately must not take Ragtime down on a pipe write.
+ config->Write("/Plugins/radio-arcade/On",true);config->Flush();
+ frame=new MainFrame;frame->Show();for(int n=0;n<120;++n)settle();
+ bool survivedPluginExit=frame->IsShown()&&!arcadeTab(frame);close(frame);
  wxSocketBase::Shutdown();wxEntryCleanup();
  std::fprintf(stderr,"Packaged Arcade: start=%d default navigation=%d persistent off=%d installed override=%d\n",started,nav,disabled,override);
  std::fprintf(stderr,"Startup Broadcast=%d user plugin navigation=%d delayed plugin preserves Session=%d\n",startup,userNavigation,keptUserTab);
- return started&&nav&&disabled&&override&&startup&&userNavigation&&keptUserTab?0:1;
+ std::fprintf(stderr,"Immediate plugin exit survived=%d\n",survivedPluginExit);
+ return started&&nav&&disabled&&override&&startup&&userNavigation&&keptUserTab&&survivedPluginExit?0:1;
 }
 int main(int argc,char** argv){
 #ifdef RAGTIME_EMBED_DATA2G

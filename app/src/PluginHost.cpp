@@ -2,6 +2,7 @@
 #include "PluginHost.h"
 
 #include <algorithm>
+#include <csignal>
 #include <string>
 #include <utility>
 #include <vector>
@@ -94,6 +95,11 @@ PluginHost::PluginHost(Hooks hooks)
       }()),
       timer_(this)
 {
+#ifndef _WIN32
+    // A plugin can exit before its final reply. A closed pipe must report
+    // a write error rather than terminate the entire application.
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
     pump_.SetOwner(this);
     Bind(wxEVT_TIMER, [this](wxTimerEvent& e) {
         if (&e.GetTimer() != &pump_)
